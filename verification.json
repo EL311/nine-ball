@@ -1,0 +1,41 @@
+{
+  "engine": "Isaac Sim 5.1 / Kit PhysX CPU",
+  "OpenUSD": "(0, 24, 5)",
+  "Hz": 960,
+  "slide_mu_measured": 0.2,
+  "roll_start_s": 0.15104,
+  "rolling_at_1s_m_s": {
+    "v": 0.596787,
+    "omega_r": 0.596865
+  },
+  "rack_drift_mm": 3.9e-05,
+  "six_pocket_final_center_z_m": [
+    0.41057,
+    0.41057,
+    0.41057,
+    0.41057,
+    0.41057,
+    0.41057
+  ],
+  "six_rail_normal_speed_ratios": [
+    0.84763,
+    0.84763,
+    0.84763,
+    0.84763,
+    0.84763,
+    0.84763
+  ],
+  "ball_pair_speed_ratio": 0.94858,
+  "break_peak_cue_ball_m_s": 8.4334,
+  "potted": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "max_drift_12_to_14s_mm": 0.0,
+  "min_cue_clearance_after_100ms_mm": 39.437,
+  "NineBall.usd": "USD compliance passed",
+  "Break.usda": "USD compliance passed",
+  "Replay.usd": "USD compliance passed"
+}

@@ -1,0 +1,17 @@
+[package]
+version = "2.0.0"
+title = "Nineball Cue"
+description = "Live PhysX paths, spin, two-player nine-ball scoring and ball in hand."
+category = "Simulation"
+[dependencies]
+"omni.ui" = {}
+"omni.usd" = {}
+"omni.timeline" = {}
+"omni.physx" = {}
+"omni.physics.physx" = {}
+"omni.physics.stageupdate" = {}
+"omni.kit.menu.utils" = {}
+"omni.kit.actions.core" = {}
+"omni.kit.viewport.utility" = { optional = true }
+[[python.module]]
+name = "nineball_cue"

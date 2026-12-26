@@ -18,3 +18,8 @@
 *.usdz binary
 *.png  binary
 *.zip  binary
+*.gz binary
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+web/vendor/*.min.js -diff linguist-vendored

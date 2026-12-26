@@ -50,7 +50,11 @@ class Shot:
         mass = ball.GetAttribute("physics:mass").Get()
         inertia = ball.GetAttribute("physics:diagonalInertia").Get()[0]
         cue_mass = stage.GetPrimAtPath(CUE).GetAttribute("physics:mass").Get()
-        e = stage.GetPrimAtPath("/World/PhysicsMaterials/Leather").GetAttribute("physics:restitution").Get()
+        e = (
+            stage.GetPrimAtPath("/World/PhysicsMaterials/Leather")
+            .GetAttribute("physics:restitution")
+            .Get()
+        )
         impulse = (1 + e) * speed / (1 / mass + 1 / cue_mass + Gf.Dot(offset, offset) / inertia)
         velocity = d * (impulse / mass)
         spin = Gf.Cross(offset, d) * degrees(impulse / inertia)  # USD uses degrees/sec
@@ -70,6 +74,18 @@ class Shot:
             along = Gf.Dot(delta, d)
             if 0.01 < along < 1.47 and abs(Gf.Dot(delta, right)) < R + 0.016:
                 slope = max(slope, (p[2] + R + 0.016 - tip_center[2]) / along)
+        # Lift the tip itself when it lies over the cushion, then clear the
+        # rail over the full backswing, allowing 18 mm for the shaft radius.
+        slope = min(slope, 1.5)
+        z = tip_center[2]
+        for i, edge in enumerate((1.27, 0.635)):
+            if abs(tip_center[i]) >= edge - 0.018:
+                z = max(z, BED + 0.066)
+            elif abs(d[i]) > 1e-8:
+                dist = (edge - 0.018 + (tip_center[i] if d[i] > 0 else -tip_center[i])) / abs(d[i])
+                slope = max(slope, min(1.5, (BED + 0.066 - z) / dist))
+                z = max(z, BED + 0.066 - dist * slope)
+        tip_center = V(tip_center[0], tip_center[1], z)
         axis = (d - Z * min(slope, 1.5)).GetNormalized()
         orient = Gf.Quatf(Gf.Rotation(V(1, 0, 0), axis).GetQuat())
         return cls(velocity, spin, contact, axis, d, tip_center + TIP * axis, orient)

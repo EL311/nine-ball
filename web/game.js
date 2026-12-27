@@ -65,7 +65,7 @@ async function api(action, fields = {}, auth = token) {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Seat": auth },
     body: JSON.stringify({ action, version: state?.version, ...fields }),
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await response.json();
   if (!response.ok) {
@@ -172,12 +172,26 @@ async function preview() {
 function lowest() {
   return Math.min(...Object.keys(state.balls).map(Number).filter(Boolean));
 }
+let sendingGesture = false;
+$("rituals").onclick = async (event) => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled || sendingGesture) return;
+  sendingGesture = true;
+  try {
+    receive(await api("gesture", { kind: button.dataset.kind }));
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    sendingGesture = false;
+  }
+};
 function update() {
   if (!state) return;
   const s = state,
     local = !s.seat,
     wait = !local && !s.joined;
   mine = !stale && !pending && !s.frames && (local || (s.seat === s.player && s.joined));
+  ritualControls(s, mine && !s.winner);
   const can = mine && !s.choice && !s.winner;
   $("net").textContent = stale
     ? "重新連線中"

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Nineball · 九球對戰</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="ritual.js" defer></script>
     <script src="game.js" defer></script>
   </head>
   <body>
@@ -64,6 +65,15 @@
         <div id="table">
           <canvas id="board" aria-label="九球桌，拖曳瞄準或擺放母球"></canvas
           ><canvas id="world" hidden aria-label="3D 球桌"></canvas>
+          <div id="moment" hidden>
+            <span role="status"></span><canvas width="720" height="330"></canvas>
+          </div>
+        </div>
+        <div id="rituals" role="group" aria-label="球桌動作">
+          <button data-kind="chalk" disabled>擦巧克</button>
+          <button data-kind="light" disabled>點菸</button>
+          <button data-kind="smoke" disabled>抽菸 <i id="stickLeft"></i></button>
+          <button data-kind="drink" disabled>喝飲料 <i id="cupLeft"></i></button>
         </div>
         <div id="tips" hidden>拖曳旋轉 · 右鍵平移 · 滾輪縮放 · 點擊瞄準</div>
         <div class="info">

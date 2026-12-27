@@ -19,6 +19,7 @@ from rules import Rack, placement_error
 ROOT = Path(__file__).parent
 STATIC = {
     "/": ("index.html", "text/html"),
+    "/ritual.js": ("ritual.js", "text/javascript"),
     "/game.js": ("game.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
@@ -66,6 +67,8 @@ class Table:
         self.score = [0, 0]
         self.rev = self.version = 0
         self.motion = None
+        self.props = [dict(puffs=0, drinks=5), dict(puffs=0, drinks=5)]
+        self.gesture = None
         self.reset(1)
 
     def reset(self, player):
@@ -139,12 +142,34 @@ class Table:
             a["x"], a["y"] = self.balls[0]
         return a
 
+    def perform(self, kind):
+        now = time.monotonic()
+        if self.gesture and now < self.gesture["end"]:
+            raise ValueError("動作進行中")
+        player = self.game.player
+        props = self.props[player - 1]
+        before = props.copy()
+        if kind == "light":
+            if props["puffs"]:
+                raise ValueError("已經點菸")
+            props["puffs"] = 8
+        elif kind == "smoke":
+            if not props["puffs"]:
+                raise ValueError("請先點菸")
+            props["puffs"] -= 1
+        elif kind == "drink":
+            props["drinks"] = (props["drinks"] or 5) - 1
+        elif kind != "chalk":
+            raise ValueError("未知動作")
+        self.rev += 1
+        self.gesture = dict(id=self.rev, kind=kind, player=player, before=before, end=now + 1.8)
+
     def finish(self):
         if self.motion and time.monotonic() >= self.motion["end"]:
             self.game, self.balls = self.motion["final"]
             for i, p in self.motion["frames"][-1].items():
-                if len(p) == 3 and i not in self.balls and i:
-                    self.held[i] = p
+                if len(p) >= 3 and p[2] < -0.03 and i not in self.balls and i:
+                    self.held[i] = p[:3]
             if self.game.winner:
                 self.score[self.game.winner - 1] += 1
             self.motion = None
@@ -184,7 +209,9 @@ class Table:
                 raise ValueError("尚未輪到你")
             if data.get("version") != self.version:
                 raise ValueError("球局已更新")
-            if action == "next" and g.winner:
+            if action == "gesture" and not g.winner:
+                self.perform(data.get("kind"))
+            elif action == "next" and g.winner:
                 self.reset(g.winner)
             elif action in ("accept", "pass") and g.choice:
                 g.decide(action == "pass")
@@ -219,6 +246,12 @@ class Table:
             return s
         g = self.game
         s.update(
+            props=[p.copy() for p in self.props],
+            gesture=(
+                dict(self.gesture, remaining=self.gesture["end"] - time.monotonic())
+                if self.gesture
+                else None
+            ),
             version=self.version,
             joined=bool(self.guest),
             invite=self.link() if seat == 1 else "",
@@ -323,7 +356,10 @@ def main():
         ap.error("請指定區域網路的 IPv4")
     if not 1 <= args.port <= 65535:
         ap.error("請指定有效的連接埠")
-    t = Table(args.port, str(args.address) if args.address else None)
+    try:
+        t = Table(args.port, str(args.address) if args.address else None)
+    except ValueError as exc:
+        ap.error(str(exc))
     try:
         control = serve(t, "127.0.0.1", args.port)
     except OSError:

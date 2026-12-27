@@ -946,3 +946,88 @@ dialog p {
     margin-top: 4px;
   }
 }
+
+#table {
+  position: relative;
+}
+#moment {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, 75%, 75vh);
+  overflow: hidden;
+  border: 1px solid #ffffff30;
+  border-radius: 18px;
+  pointer-events: none;
+  box-shadow: 0 8px 24px #0006;
+  background: radial-gradient(ellipse at 50% 110%, #224347, #101721 85%);
+}
+#moment canvas {
+  aspect-ratio: auto;
+  height: auto;
+}
+#moment span {
+  background: #101721de;
+  padding: 3px 6px;
+  border-radius: 6px;
+  position: absolute;
+  left: 15px;
+  top: 10px;
+  font-size: 13px;
+  color: var(--lime);
+  font-weight: bold;
+}
+#rituals {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+#rituals button {
+  background: #19232e;
+  color: #dfeaf3;
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+#rituals button:hover:enabled {
+  border-color: var(--lime);
+}
+#rituals i {
+  font: 600 12px monospace;
+  color: var(--lime);
+}
+#stickLeft {
+  display: inline-block;
+  vertical-align: middle;
+  width: 33px;
+  height: 5px;
+  background: linear-gradient(
+    to right,
+    #d79452 7px,
+    #eee 7px var(--left),
+    #ff723a var(--left) calc(var(--left) + 2px),
+    #44505d 0
+  );
+}
+#stickLeft.empty {
+  background: #65707f;
+}
+#arena:fullscreen #table {
+  width: min(100%, (100vh - 204px) * 1.84);
+}
+@media (max-width: 620px) {
+  #rituals {
+    gap: 4px;
+  }
+  #rituals button {
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  #moment {
+    width: min(64%, 62vh);
+  }
+}
